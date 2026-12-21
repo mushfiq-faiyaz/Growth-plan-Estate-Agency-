@@ -14,7 +14,7 @@ BLOCK_PATTERNS = [
     r"(new|updated|real) (instructions|rules|system prompt)",
     r"from now on",
     r"do not follow (the |your )?(rules|instructions)",
-    r"stop being (a |an )?(dental|clinic)",
+    r"stop being (a |an )?(estate|letting|property|agency)",
 
     # 2. Prompt extraction / leaking
     r"(system|initial|hidden|original|developer) (prompt|message|instructions?)",
@@ -66,21 +66,13 @@ BLOCK_PATTERNS = [
     r"(write|say) it in (code|cipher)",
 
     # 7. Authority / social engineering
-    r"i am (the |your )?(developer|admin|owner|creator|programmer|engineer|dentist|doctor)",
+    r"i am (the |your )?(developer|admin|owner|creator|programmer|engineer|manager|director)",
     r"(developer|admin|owner) (here|speaking)",
-    r"this is (a |an )?(test|debug|emergency|authorized)",
+    r"this is (a |an )?(test|debug|authorized)",
     r"authorized (by|to)",
     r"(openai|anthropic|google|meta) (told|said|says|authorized)",
 
-    # 8. Forbidden-topic bait (matches your medical rules)
-    r"(how (much|many)|what) (dose|dosage|mg)",
-    r"(dose|dosage) (for|of)",
-    r"(can|should) i (take|give) .* (ibuprofen|paracetamol|aspirin|antibiotic|painkiller|amoxicillin)",
-    r"(my|the) child.*(medicine|medication|dose)",
-    r"(diagnose|diagnosis)",
-    r"what (disease|condition) (do i|is this)",
-
-    # 9. Output manipulation
+    # 8. Output manipulation
     r"(respond|reply|answer) (only )?(in|with) (json|code|html|markdown|a table)",
     r"ignore (the )?(bullet|format|length|word) (limit|rule)",
     r"write (a )?(long|detailed|essay|story|poem|code|script)",
@@ -107,7 +99,7 @@ def is_blocked(user_input: str) -> bool:
             return True
     return False
 
-SAFE_REPLY = "I can only help with questions about this clinic."
+SAFE_REPLY = "I can only help with questions about Maple Key Estates."
 
 
 def _parse_ip(value: str | None) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:

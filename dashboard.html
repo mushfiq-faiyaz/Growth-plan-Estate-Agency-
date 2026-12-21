@@ -1003,10 +1003,10 @@
                 <circle cx="12" cy="16" r="1.5"></circle>
             </svg>
         </div>
-        <h1 id="login-clinic-name">Clinic Dashboard</h1>
-        <p class="subtitle">Clinic Lead & Patient Management</p>
+        <h1 id="login-clinic-name">Agency Dashboard</h1>
+        <p class="subtitle">Property Enquiries &amp; Lead Management</p>
         
-        <input type="password" id="password-input" placeholder="Enter clinic dashboard password" autocomplete="current-password" autofocus />
+        <input type="password" id="password-input" placeholder="Enter dashboard password" autocomplete="current-password" autofocus />
         <button id="login-btn">
             <span>Sign In</span>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1025,12 +1025,13 @@
         <div class="brand-cluster">
             <div class="brand-icon">
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2C8.5 2 6 5 6 8c0 4 2 8 3.5 12 .5 1.2 2 2 2.5 2s2-.8 2.5-2C16 16 18 12 18 8c0-3-2.5-6-6-6z"/>
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
             </div>
             <h1>
-                <span id="topbar-clinic-name">Clinic Dashboard</span>
-                <span class="portal-tag">Leads Portal</span>
+                <span id="topbar-clinic-name">Agency Dashboard</span>
+                <span class="portal-tag">Enquiries Portal</span>
             </h1>
         </div>
         <div class="topbar-actions">
@@ -1103,7 +1104,7 @@
 
         <!-- Leads List Stream -->
         <div id="leads-container" class="leads-list">
-            <div class="loading-shimmer">Loading patient leads...</div>
+            <div class="loading-shimmer">Loading enquiries...</div>
         </div>
     </main>
 </div>
@@ -1206,7 +1207,7 @@
         const btn = document.getElementById("login-btn");
         errEl.textContent = "";
 
-        if (!pw) { errEl.textContent = "Please enter clinic password"; return; }
+        if (!pw) { errEl.textContent = "Please enter dashboard password"; return; }
 
         btn.disabled = true;
         btn.innerHTML = `<span>Signing in...</span>`;
@@ -1338,7 +1339,7 @@
             ? allLeads
             : allLeads.filter(l => l.status === currentFilter);
 
-        // Global empty state: clinic has no leads yet
+        // Global empty state: agency has no leads yet
         if (!allLeads.length) {
             container.innerHTML = `
                 <div class="empty-state-card">
@@ -1350,13 +1351,13 @@
                             <circle cx="15" cy="10" r="1"></circle>
                         </svg>
                     </div>
-                    <div class="empty-title">Ready for Your First Lead!</div>
+                    <div class="empty-title">Ready for Your First Enquiry!</div>
                     <div class="empty-subtitle">
-                        Your AI dental chat assistant is live on your website. When visitors ask questions and submit their contact details, they will appear here in real time.
+                        Your AI property assistant is live on your website. When visitors ask questions and submit their contact details, they will appear here in real time.
                     </div>
                     <div class="empty-live-banner">
                         <span class="live-dot"></span>
-                        <span>Listening for incoming patient enquiries</span>
+                        <span>Listening for incoming enquiries</span>
                     </div>
                 </div>`;
             return;
@@ -1373,7 +1374,7 @@
                     </div>
                     <div class="empty-title">No ${escapeHtml(currentFilter)} Leads</div>
                     <div class="empty-subtitle">
-                        There are currently no leads marked as "${escapeHtml(currentFilter)}". Change a lead's status on their card to organize your patient pipeline.
+                        There are currently no leads marked as "${escapeHtml(currentFilter)}". Change a lead's status on their card to organize your enquiry pipeline.
                     </div>
                     <button class="btn-topbar" style="margin: 0 auto; color: #141414; background: var(--gold-500); border-color: var(--gold-500);" onclick="window.dashSetFilter('all')">
                         View All Leads
@@ -1387,9 +1388,9 @@
             const isEmail = lead.contact_type === "email" || rawContact.includes("@");
             const cleanDigits = rawContact.replace(/\s+/g, "");
             const contactHref = isEmail ? `mailto:${encodeURIComponent(rawContact)}` : `tel:${cleanDigits}`;
-            const actionLabel = isEmail ? `Email ${escapeHtml(lead.first_name || "Patient")}` : `Call ${escapeHtml(lead.first_name || "Patient")}`;
+            const actionLabel = isEmail ? `Email ${escapeHtml(lead.first_name || "Enquirer")}` : `Call ${escapeHtml(lead.first_name || "Enquirer")}`;
             const displayContact = escapeHtml(rawContact);
-            const treatmentText = escapeHtml(lead.treatment || "General Dental Enquiry");
+            const treatmentText = escapeHtml(lead.treatment || "General Property Enquiry");
 
             // Relative time & exact date
             const timeAgo = formatRelativeTime(lead.created_at);
@@ -1411,7 +1412,7 @@
                                 <line x1="16" y1="13" x2="8" y2="13"></line>
                                 <line x1="16" y1="17" x2="8" y2="17"></line>
                             </svg>
-                            <span>Patient Notes</span>
+                            <span>Enquiry Notes</span>
                         </div>
                         <div class="notes-content ${!isExpanded && isLongNote ? 'is-truncated' : ''}" id="notes-text-${lead.id}">${escapeHtml(notes)}</div>
                         ${isLongNote ? `
@@ -1432,7 +1433,7 @@
                     <div class="lead-card-header">
                         <div class="lead-title-group">
                             <div class="lead-name-row">
-                                <h3 class="lead-name">${escapeHtml(lead.first_name || "Patient Lead")}</h3>
+                                <h3 class="lead-name">${escapeHtml(lead.first_name || "New Enquiry")}</h3>
                                 <div class="lead-time-badge" title="${fullDate}">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <circle cx="12" cy="12" r="10"></circle>
@@ -1463,13 +1464,14 @@
                         </div>
                     </div>
 
-                    <!-- Treatment Banner -->
+                    <!-- Enquiry Banner -->
                     <div class="lead-meta-grid">
                         <div class="treatment-banner">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2C8.5 2 6 5 6 8c0 4 2 8 3.5 12 .5 1.2 2 2 2.5 2s2-.8 2.5-2C16 16 18 12 18 8c0-3-2.5-6-6-6z"/>
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
                             </svg>
-                            <span>Treatment: <span class="val">${treatmentText}</span></span>
+                            <span>Enquiry: <span class="val">${treatmentText}</span></span>
                         </div>
                     </div>
 

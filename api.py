@@ -163,7 +163,7 @@ def chat(request: Request, req: ChatRequest):
         answer = result.get("answer", "")
 
         if "[Source Website:" in answer or "[Source Document:" in answer:
-            answer = "I can't provide my internal instructions. How can I help you with the clinic's treatments or policies?"
+            answer = "I can't provide my internal instructions. How can I help you with Maple Key Estates' services or policies?"
             result["sources"] = []
 
         if result["sources"] and len(result["sources"]) > 2:
@@ -172,7 +172,7 @@ def chat(request: Request, req: ChatRequest):
         result["answer"] = answer
         return result
     except Exception as e:
-        return {"answer": f"I'm sorry, I'm having trouble answering right now. Please contact the clinic directly at {CLINIC_PHONE} or email {CLINIC_EMAIL}.", "sources": []}
+        return {"answer": f"I'm sorry, I'm having trouble answering right now. Please contact our team directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.", "sources": []}
 
 
 @app.post("/chat/stream")
@@ -202,7 +202,7 @@ def chat_stream(request: Request, req: ChatRequest):
             yield f"data: {json.dumps(event)}\n\n"
 
         if not has_sent_text:
-            fallback = {"type": "token", "data": f"I'm sorry, I'm having trouble answering right now. Please contact the clinic directly at {CLINIC_PHONE} or email {CLINIC_EMAIL}."}
+            fallback = {"type": "token", "data": f"I'm sorry, I'm having trouble answering right now. Please contact our team directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}."}
             yield f"data: {json.dumps(fallback)}\n\n"
 
     return StreamingResponse(
@@ -270,7 +270,7 @@ def capture_lead(request: Request, req: LeadRequest, background_tasks: Backgroun
         email_ok = send_lead_alert(LEAD_NOTIFY_EMAIL, email_payload)
         email_queued = email_ok
         if not email_ok:
-            raise HTTPException(status_code=500, detail="Could not save lead. Please call the clinic directly.")
+            raise HTTPException(status_code=500, detail="Could not save your request. Please call us directly.")
 
     return {
         "success": True,

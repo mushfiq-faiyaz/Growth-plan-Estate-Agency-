@@ -25,19 +25,21 @@
     const LEAD_API_URL = BASE_URL + "/lead";
 
 
-    let CLIENT_NAME = "Clinic Assistant";
-    let QUICK_ACTIONS = ["Treatment Pricing", "Emergency Dentist", "Opening Hours"];
-    let WELCOME_MESSAGE = "Hi! Ask me anything about our treatments, prices or opening hours.";
+    let CLIENT_NAME = "Maple Key Estates";
+    let QUICK_ACTIONS = ["Our Fees", "Emergency Help", "Opening Hours"];
+    let WELCOME_MESSAGE = "Hi! Ask me anything about buying, selling, renting, letting, our fees or opening hours.";
     let INSTANT_ANSWERS = {};
     let LEAD_FORM_TREATMENTS = [
-        "General Check-up",
-        "Emergency Appointment",
+        "Free Sales Valuation",
+        "Free Rental Valuation",
+        "Property Viewing",
+        "Help with Letting",
         "Other"
     ];
 
     const PRIMARY_COLOR = "#1A1A1A";
     const ACCENT_COLOR = "#C0A060";
-    let BOT_AVATAR_LETTER = "C";
+    let BOT_AVATAR_LETTER = "M";
     let BOT_AVATAR_IMAGE_URL = "";
     const IS_DEMO = false;
 
@@ -64,7 +66,7 @@
 
     let MAX_SESSION_LIMIT = 12;
     let MAX_DAILY_LIMIT = 8;
-    let LIMIT_REACHED_MESSAGE = "Limit reached. Please call the clinic.";
+    let LIMIT_REACHED_MESSAGE = "Limit reached. Please call our office.";
     let sessionCount = 0;
 
     let chatLog = [];
@@ -896,21 +898,21 @@
             <div id="lr-messages"></div>
             <div id="lr-lead-form">
                 <div class="lr-lead-form-header">
-                    <span class="lr-lead-form-title">Request an appointment</span>
+                    <span class="lr-lead-form-title">Request a valuation or viewing</span>
                     <button id="lr-lead-close" class="lr-lead-close" aria-label="Close">${iconXSmall}</button>
                 </div>
-                <div class="lr-lead-form-subtitle">This is a booking request. The clinic will contact you to confirm your appointment time.</div>
+                <div class="lr-lead-form-subtitle">Send your details below and our team will contact you to confirm your request. A viewing is not booked until we confirm it.</div>
                 <input type="text" id="lr-lead-name" class="lr-lead-input" placeholder="First name" maxlength="80" autocomplete="given-name" />
                 <input type="text" id="lr-lead-contact" class="lr-lead-input" placeholder="Phone or email" maxlength="120" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
                 <div class="lr-treatment-picker-wrap">
-                    <button type="button" id="lr-lead-treatment-btn" class="lr-lead-input lr-treatment-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Treatment (optional)">
-                        <span id="lr-lead-treatment-label" class="lr-treatment-label lr-placeholder">Treatment (optional)</span>
+                    <button type="button" id="lr-lead-treatment-btn" class="lr-lead-input lr-treatment-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="How can we help? (optional)">
+                        <span id="lr-lead-treatment-label" class="lr-treatment-label lr-placeholder">How can we help? (optional)</span>
                         <svg class="lr-treatment-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#888" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
                     </button>
                     <input type="hidden" id="lr-lead-treatment" value="" />
-                    <div id="lr-desktop-treatment-dropdown" class="lr-desktop-treatment-dropdown" role="listbox" aria-label="Select Treatment">
+                    <div id="lr-desktop-treatment-dropdown" class="lr-desktop-treatment-dropdown" role="listbox" aria-label="Select Enquiry Type">
                         <div id="lr-desktop-treatment-options" class="lr-treatment-options-container"></div>
                     </div>
                 </div>
@@ -936,13 +938,13 @@
                 <div class="lr-legal-title">Before we start</div>
                 <div class="lr-powered-badge" id="lr-powered-badge">Powered by RanFie</div>
                 <div class="lr-legal-text" id="lr-legal-text">
-                    AI assistant, not medical advice. Please don't share personal or health details.
+                    AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents.
                 </div>
                 <button id="lr-inline-agree-btn">Start chat</button>
                 <div class="lr-terms-link"><a href="${PRIVACY_URL}" class="lr-privacy-link" target="_blank" rel="noopener">Privacy Policy</a></div>
             </div>
             <div id="lr-action-buttons">
-                <button class="lr-action-btn lr-btn-book" id="btn-book-appointment">Book Appointment</button>
+                <button class="lr-action-btn lr-btn-book" id="btn-book-appointment">Request Valuation or Viewing</button>
             </div>
             <div id="lr-queue-indicator">
                 <span id="lr-queue-text"></span>
@@ -953,14 +955,14 @@
                 <button id="lr-send" aria-label="Send">${iconSend}</button>
             </div>
             <div id="lr-branding">
-                AI assistant &middot; Confirm prices with clinic
+                AI assistant &middot; Confirm availability &amp; fees with our team
             </div>
         </div>
         <div id="lr-mobile-picker-backdrop" class="lr-picker-backdrop"></div>
-        <div id="lr-mobile-picker-sheet" class="lr-picker-sheet" role="dialog" aria-modal="true" aria-label="Select Treatment">
+        <div id="lr-mobile-picker-sheet" class="lr-picker-sheet" role="dialog" aria-modal="true" aria-label="Select Enquiry Type">
             <div class="lr-picker-handle"></div>
             <div class="lr-picker-header">
-                <span class="lr-picker-title">Select Treatment</span>
+                <span class="lr-picker-title">Select Enquiry Type</span>
                 <button type="button" id="lr-mobile-picker-close" class="lr-picker-close-btn" aria-label="Close">${iconXSmall}</button>
             </div>
             <div id="lr-mobile-treatment-options" class="lr-picker-sheet-list" role="listbox"></div>
@@ -1046,7 +1048,7 @@
             leadTreatmentLabel.textContent = val;
             leadTreatmentLabel.classList.remove('lr-placeholder');
         } else {
-            leadTreatmentLabel.textContent = "Treatment (optional)";
+            leadTreatmentLabel.textContent = "How can we help? (optional)";
             leadTreatmentLabel.classList.add('lr-placeholder');
         }
 
@@ -1144,7 +1146,7 @@
 
     function populateTreatmentDropdown() {
         const items = [
-            { label: "Treatment (optional)", value: "" },
+            { label: "How can we help? (optional)", value: "" },
             ...LEAD_FORM_TREATMENTS.map(t => ({ label: t, value: t }))
         ];
 
@@ -1731,7 +1733,7 @@
         if (hasBookingChoice && BOOKING_URL && BOOKING_URL.trim() !== "") {
             html += `<div class="lr-booking-choices"><a href="${escapeHtml(BOOKING_URL.trim())}" target="_blank" rel="noopener noreferrer" class="lr-booking-choice-btn lr-booking-choice-primary">Book online</a>`;
             if (!leadSubmitted) {
-                html += `<button type="button" class="lr-booking-choice-btn lr-booking-choice-secondary">Ask the clinic to contact me</button>`;
+                html += `<button type="button" class="lr-booking-choice-btn lr-booking-choice-secondary">Ask our team to contact me</button>`;
             }
             html += `</div>`;
         }
@@ -1775,7 +1777,7 @@
         if (hasBookingChoice) {
             const contactBtn = row.querySelector('.lr-booking-choice-secondary');
             if (contactBtn) {
-                contactBtn.onclick = () => showLeadForm("Request an appointment");
+                contactBtn.onclick = () => showLeadForm("Request a valuation or viewing");
             }
         }
         return row;
@@ -1790,10 +1792,10 @@
     }
 
     const svgIcons = {
-        "book appointment": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
-        "book visit": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
-        "treatment pricing": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
-        "emergency dentist": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8h-2v3h-3v2h3v3h2v-3h3v-2h-3V8z"></path><path d="M12 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10"></path></svg>`,
+        "request valuation or viewing": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+        "free valuation": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`,
+        "our fees": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
+        "emergency help": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
         "opening hours": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
         "default": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`
     };
@@ -1820,13 +1822,13 @@
                     }
                 }
                 let showBookingChoice = false;
-                if (lowerAction.includes("book appointment") || lowerAction.includes("book visit")) {
+                if (lowerAction.includes("book a viewing") || lowerAction.includes("request valuation")) {
                     if (BOOKING_URL && BOOKING_URL.trim() !== "") {
-                        instantResponse = "How would you like to book? You can book online or ask the clinic to contact you.";
+                        instantResponse = "How would you like to proceed? You can book online or ask our team to contact you.";
                         showBookingChoice = true;
                     } else {
-                        instantResponse = "I've opened the booking request form below. Please enter your details and the clinic will contact you to confirm your appointment time.";
-                        showLeadForm("Request an appointment");
+                        instantResponse = "I've opened the request form below. Please enter your details and a team member will contact you to confirm.";
+                        showLeadForm("Request a valuation or viewing");
                     }
                 } else if (!instantResponse) {
                     // Fall through to backend RAG / fast-path if config hasn't loaded yet
@@ -1884,7 +1886,7 @@
         return null;
     }
 
-    function showLeadForm(title = "Request an appointment") {
+    function showLeadForm(title = "Request a valuation or viewing") {
         if (leadSubmitted) return;
         const titleEl = document.querySelector('.lr-lead-form-title');
         if (titleEl) titleEl.textContent = title;
@@ -1920,14 +1922,14 @@
         bookApptBtn.onclick = () => {
             if (BOOKING_URL && BOOKING_URL.trim() !== "") {
                 const bt = getTime();
-                const choiceMsg = "How would you like to book? You can book online or ask the clinic to contact you.";
+                const choiceMsg = "How would you like to proceed? You can book online or ask our team to contact you.";
                 renderMessage('bot', choiceMsg, bt, [], false, false, true);
                 chatLog.push({ role: 'assistant', content: choiceMsg, time: bt, hasBookingChoice: true });
                 saveChat();
                 rebuildConversationHistory();
                 scrollToBottom(true);
             } else {
-                showLeadForm("Request an appointment");
+                showLeadForm("Request a valuation or viewing");
             }
         };
     }
@@ -1966,7 +1968,7 @@
             leadSubmitBtn.textContent = "Send request";
             hideLeadForm();
             const t = getTime();
-            const msg = `Thank you, ${name}. We've sent your booking request to the clinic, and they'll contact you to confirm your appointment time.`;
+            const msg = `Thank you, ${name}. We've sent your request to Maple Key Estates, and a team member will contact you shortly.`;
             renderMessage('bot', msg, t);
             chatLog.push({ role: 'assistant', content: msg, time: t });
             saveChat();
@@ -2239,7 +2241,7 @@
             if (myEpoch !== generationEpoch) return;
             const timeBot = getTime();
 
-            let finalText = accumulatedText.trim() === "" ? "I'm not sure about that. Please contact the clinic directly." : accumulatedText;
+            let finalText = accumulatedText.trim() === "" ? "I'm not sure about that. Please contact our team directly." : accumulatedText;
 
             const isUnknownAnswer = (
                 shouldOfferCallback ||
@@ -2254,17 +2256,16 @@
                     displayOfferBtn = true;
                     callbackOffered = true;
                     safeSet(localStorage, CALLBACK_OFFERED_KEY, "true");
-                    finalText = "I'm not sure about that. Would you like someone from our clinic to call you back?";
+                    finalText = "I'm not sure about that. Would you like someone from our team to call you back?";
                 } else if (!displayOfferBtn && (finalText.toLowerCase().includes("don't have that information") || accumulatedText.trim() === "")) {
-                    finalText = "I'm not sure about that. Please contact the clinic directly.";
+                    finalText = "I'm not sure about that. Please contact our team directly.";
                 }
             }
 
-            // Callback & Booking intent:
-            // When a visitor asks for callback or booking, offer booking choice (if link exists) or open the form
+            // Callback & Booking/Request intent:
             const lowerUserText = text.toLowerCase();
             const isCallbackReq = Boolean(meta.callback_intent || /\b(call\s*back|call\s+me(\s+back)?|request\s+a\s+call\s*back|speak\s+to\s+someone|leave\s+(my\s+)?details|contact\s+me)\b/i.test(lowerUserText));
-            const isBookingReq = Boolean(meta.booking_intent || /\b(wanna\s+book|want\s+to\s+book|book\s+(an?\s+)?appointment|book\s+(a\s+)?visit|book\s+online|book\s+now|make\s+an?\s+appointment|schedule\s+an?\s+appointment)\b/i.test(lowerUserText));
+            const isBookingReq = Boolean(meta.booking_intent || /\b(wanna\s+book|want\s+to\s+book|book\s+(a\s+)?(viewing|valuation|appointment)|request\s+(a\s+)?(viewing|valuation)|arrange\s+(a\s+)?(viewing|valuation)|help\s+with\s+letting)\b/i.test(lowerUserText));
             const hasBookingUrl = Boolean(BOOKING_URL && BOOKING_URL.trim() !== "");
             const showBookingChoice = !meta.emergency && !isCallbackReq && isBookingReq && hasBookingUrl;
 
@@ -2282,7 +2283,7 @@
             if (showBookingChoice) {
                 const contactBtn = botDiv.querySelector('.lr-booking-choice-secondary');
                 if (contactBtn) {
-                    contactBtn.onclick = () => showLeadForm("Request an appointment");
+                    contactBtn.onclick = () => showLeadForm("Request a valuation or viewing");
                 }
             }
 
@@ -2290,7 +2291,7 @@
                 if (isCallbackReq) {
                     showLeadForm("Request a callback");
                 } else if (isBookingReq && !hasBookingUrl) {
-                    showLeadForm("Request an appointment");
+                    showLeadForm("Request a valuation or viewing");
                 }
             }
             finalizeTurn();
