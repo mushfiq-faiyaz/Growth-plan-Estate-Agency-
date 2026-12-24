@@ -34,7 +34,7 @@ CLINIC_ADDRESS = "14 Market Street, Elmford, ZZ1 4AB"
 BOOKING_URL = ""
 
 # Link to the agency's privacy policy (shown on the consent screen and form).
-PRIVACY_URL = "https://www.maplekey.example.co.uk"
+PRIVACY_URL = "https://ranfie.com/privacy/"
 
 
 # ------------------------------------------------------------------------------

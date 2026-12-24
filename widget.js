@@ -59,7 +59,7 @@
         try { store.removeItem(key); } catch (e) {}
     }
 
-    let PRIVACY_URL = "";
+    let PRIVACY_URL = "https://ranfie.com/privacy/";
     const CONSENT_VERSION = "v2";
     let BOOKING_URL = "";
     let callbackOffered = safeGet(localStorage, CALLBACK_OFFERED_KEY) === "true";
