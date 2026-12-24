@@ -27,8 +27,8 @@ ALL_PROVIDERS_FAILED_MSG = f"I'm sorry, I'm having trouble answering right now. 
 CALLBACK_OFFER_MSG = "I'm not sure about that. Would you like someone from our team to call you back?"
 
 # --- META DETECTION (lead form triggers, emergency bypass) ---
-GAS_EMERGENCY_KEYWORDS = ["smell gas", "smell of gas", "gas leak", "gas smell", "smelling gas"]
-LIFE_EMERGENCY_KEYWORDS = ["fire", "danger to life", "life in danger", "carbon monoxide", "co alarm"]
+GAS_EMERGENCY_KEYWORDS = ["smell gas", "smell of gas", "gas leak", "gas smell", "smelling gas", "smells like gas"]
+LIFE_EMERGENCY_KEYWORDS = ["fire", "danger to life", "life in danger", "immediate danger", "carbon monoxide", "co alarm"]
 POWER_EMERGENCY_KEYWORDS = ["power cut", "no electricity", "blackout"]
 WATER_EMERGENCY_KEYWORDS = ["water leak", "burst pipe", "flooding", "flooded"]
 EMERGENCY_KEYWORDS = (

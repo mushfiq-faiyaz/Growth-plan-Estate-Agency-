@@ -955,7 +955,7 @@
                 <button id="lr-send" aria-label="Send">${iconSend}</button>
             </div>
             <div id="lr-branding">
-                AI assistant &middot; Confirm availability &amp; fees with our team
+                AI assistant &middot; Confirm availability &amp; bookings with our team
             </div>
         </div>
         <div id="lr-mobile-picker-backdrop" class="lr-picker-backdrop"></div>

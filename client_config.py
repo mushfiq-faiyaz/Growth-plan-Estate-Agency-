@@ -137,7 +137,7 @@ GAS_EMERGENCY_RESPONSE = (
 )
 
 LIFE_EMERGENCY_RESPONSE = (
-    f"If there is a fire or danger to life, call {EMERGENCY_NUMBER} immediately. "
+    f"If there is a fire or immediate danger, call {EMERGENCY_NUMBER} immediately. "
     f"If you smell gas, leave the property and call the National Gas Emergency Service on {GAS_EMERGENCY_NUMBER}."
 )
 
@@ -153,7 +153,7 @@ LEGAL_NOTICE_TEXT = (
     f"AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents. "
     f"Gas smell: {GAS_EMERGENCY_NUMBER} · Fire/danger to life: {EMERGENCY_NUMBER}."
 )
-FOOTER_NOTICE_TEXT = f"AI assistant · Confirm availability & fees with our team · Emergency? {EMERGENCY_NUMBER}"
+FOOTER_NOTICE_TEXT = "AI assistant · Confirm availability & bookings with our team"
 
 
 # ------------------------------------------------------------------------------
@@ -308,6 +308,6 @@ RULES:
 - Staff: only talk about the person asked about.
 - Viewings & valuations: you cannot book directly. A viewing is not booked until our team confirms it. {BOOKING_RULE}
 - Opening hours: give the full day-by-day list (Monday to Sunday and bank holidays) using only the agency information above.
-- Emergencies: for smell of gas give 0800 111 999 (National Gas Emergency Service); for fire or danger to life give 999; for power cut give 105; for serious water leak say to turn off the stopcock if safe and call {CLINIC_PHONE} (out of hours for managed tenants: 07700 900456).
+- Emergencies: for a gas smell, tell them to leave the property and call 0800 111 999 (National Gas Emergency Service); for fire or immediate danger, tell them to call 999; for power cut give 105; for serious water leak say to turn off the stopcock if safe and call {CLINIC_PHONE} (out of hours for managed tenants: 07700 900456).
 - Unknown answer: say "I'm not sure about that" and give phone {CLINIC_PHONE} and email {CLINIC_EMAIL}.
 """
