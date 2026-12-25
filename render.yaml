@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: maple-key-estates-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
