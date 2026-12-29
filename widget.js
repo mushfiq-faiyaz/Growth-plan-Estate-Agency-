@@ -1412,31 +1412,26 @@
         }
     }
 
+    function updateBottomSpacer(msgRow) {
+        if (!msgRow || !messages) return;
+        const containerHeight = messages.clientHeight;
+        if (containerHeight <= 0) return;
+        const targetScroll = Math.max(0, msgRow.offsetTop - 16);
+        const currentPaddingBottom = parseFloat(getComputedStyle(messages).paddingBottom) || 16;
+        const contentHeightWithoutExtra = messages.scrollHeight - (currentPaddingBottom - 16);
+        const neededExtra = Math.max(0, targetScroll + containerHeight - contentHeightWithoutExtra);
+        messages.style.paddingBottom = neededExtra > 0 ? `${16 + neededExtra}px` : '';
+    }
+
     function scrollMessageIntoView(msgRow) {
         if (!msgRow) return;
         requestAnimationFrame(() => {
-            const containerHeight = messages.clientHeight;
-            const msgTop = msgRow.offsetTop;
-            const msgBottom = msgTop + msgRow.offsetHeight;
-            const maxScroll = Math.max(0, messages.scrollHeight - containerHeight);
-
-            // Position user's message comfortably in view with ~160px visible below it
-            // for the bot's response, exactly matching the position shown in Photo 2.
-            const targetScroll = Math.max(0, msgBottom - containerHeight + 160);
-
-            if (targetScroll > 0) {
-                const finalScroll = Math.min(targetScroll, maxScroll);
-                messages.scrollTo({
-                    top: finalScroll,
-                    behavior: 'smooth'
-                });
-            } else if (messages.scrollTop > msgTop) {
-                messages.scrollTo({
-                    top: Math.max(0, msgTop - 12),
-                    behavior: 'smooth'
-                });
-            }
-            // If message is already fully in view (e.g. initial questions), no scrolling needed!
+            updateBottomSpacer(msgRow);
+            const targetScroll = Math.max(0, msgRow.offsetTop - 16);
+            messages.scrollTo({
+                top: targetScroll,
+                behavior: 'smooth'
+            });
         });
     }
 
@@ -2025,6 +2020,7 @@
 
     function loadChat() {
         messages.innerHTML = "";
+        messages.style.paddingBottom = "";
         const isAgreed = safeGet(localStorage, NOTICE_ACCEPTED_KEY) === "true";
         const saved = safeGet(localStorage, CHAT_LOG_KEY);
         if (!isAgreed) {
@@ -2294,6 +2290,7 @@
                     showLeadForm("Request a valuation or viewing");
                 }
             }
+            requestAnimationFrame(() => updateBottomSpacer(userRow));
             finalizeTurn();
         }
 
@@ -2355,6 +2352,7 @@
             botDiv.innerHTML = buildBubbleInner('bot', errMsg, timeErr, [], false, true);
             chatLog.push({ role: 'assistant', content: errMsg, time: timeErr, isError: true });
             saveChat();
+            requestAnimationFrame(() => updateBottomSpacer(userRow));
             finalizeTurn();
         }
     }
