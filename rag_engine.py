@@ -456,7 +456,7 @@ def ask_bot(question: str, history: list = None, callback_offered: bool = False)
 
     context_text, sources = get_context(search_query)
     if not context_text:
-        return {"answer": fallback_answer, "sources": [], "meta": meta, "offer_callback": can_offer_callback}
+        return {"answer": fallback_answer, "sources": [], "meta": meta, "offer_callback": can_offer_callback, "unanswered": True}
 
     today_date = datetime.datetime.now().strftime("%B %d, %Y")
     is_broad_pricing = any(w in fixed_question.lower() for w in ["our fees", "fee guide", "all fees", "what are your fees"])
@@ -474,11 +474,11 @@ def ask_bot(question: str, history: list = None, callback_offered: bool = False)
 
     try:
         answer = call_llm(messages)
-    except Exception:
-        return {"answer": ALL_PROVIDERS_FAILED_MSG, "sources": [], "meta": meta, "offer_callback": False}
+    except Exception as e:
+        return {"answer": ALL_PROVIDERS_FAILED_MSG, "sources": [], "meta": meta, "offer_callback": False, "error": str(e) or "All AI models failed"}
 
     if not answer or len(answer.strip()) < 5 or "don't have that information" in answer.lower() or "not sure" in answer.lower():
-        return {"answer": fallback_answer, "sources": [], "meta": meta, "offer_callback": can_offer_callback}
+        return {"answer": fallback_answer, "sources": [], "meta": meta, "offer_callback": can_offer_callback, "unanswered": True}
 
     final_result = {"answer": clean_llm_output(answer), "sources": sources}
     _response_cache[cache_key] = final_result
@@ -529,6 +529,7 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
 
         context_text, sources = get_context(search_query)
         if not context_text:
+            yield {"type": "_telemetry", "data": {"unanswered": True}}
             yield {"type": "sources", "data": []}
             yield {"type": "offer_callback", "data": can_offer_callback}
             yield {"type": "token", "data": fallback_answer}
@@ -560,17 +561,21 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
                 full_response += token
                 yield {"type": "token", "data": token}
 
-            if full_response and "don't have that information" not in full_response.lower() and "not sure" not in full_response.lower():
+            if not full_response or len(full_response.strip()) < 5 or "don't have that information" in full_response.lower() or "not sure" in full_response.lower():
+                yield {"type": "_telemetry", "data": {"unanswered": True}}
+            else:
                 _response_cache[cache_key] = {"answer": clean_llm_output(full_response), "sources": sources}
                 if len(_response_cache) > _MAX_CACHE:
                     _response_cache.popitem(last=False)
 
-        except Exception:
+        except Exception as e:
             if full_response:
                 yield {"type": "reset", "data": ""}
+            yield {"type": "_telemetry", "data": {"error": str(e) or "All AI models failed to stream"}}
             yield {"type": "offer_callback", "data": False}
             yield {"type": "token", "data": ALL_PROVIDERS_FAILED_MSG}
 
-    except Exception:
+    except Exception as e:
+        yield {"type": "_telemetry", "data": {"error": str(e) or "Stream error"}}
         yield {"type": "offer_callback", "data": False}
         yield {"type": "token", "data": ALL_PROVIDERS_FAILED_MSG}

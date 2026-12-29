@@ -10,22 +10,17 @@
         } catch (e) {}
         return "";
     })();
-    const IS_LOCAL = (
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1" ||
-        window.location.protocol === "file:"
-    );
-    const BASE_URL = IS_LOCAL
-        ? "http://127.0.0.1:8000"
-        : (SCRIPT_ORIGIN && !SCRIPT_ORIGIN.startsWith("file:")
-            ? SCRIPT_ORIGIN
-            : window.location.origin);
+    const BASE_URL = (SCRIPT_ORIGIN && !SCRIPT_ORIGIN.startsWith("file:"))
+        ? SCRIPT_ORIGIN
+        : (window.location.protocol !== "file:" ? window.location.origin : "http://127.0.0.1:8000");
     const API_URL = BASE_URL + "/chat/stream";
     const CONFIG_URL = BASE_URL + "/config";
     const LEAD_API_URL = BASE_URL + "/lead";
 
 
     let CLIENT_NAME = "Maple Key Estates";
+    let CLINIC_PHONE = "020 7946 0321";
+    let CLINIC_EMAIL = "hello@maplekey.example.co.uk";
     let QUICK_ACTIONS = ["Our Fees", "Emergency Help", "Opening Hours"];
     let WELCOME_MESSAGE = "Hi! Ask me anything about buying, selling, renting, letting, our fees or opening hours.";
     let INSTANT_ANSWERS = {};
@@ -1300,6 +1295,8 @@
         .then(res => res.json())
         .then(data => {
             if (data.client_name) { CLIENT_NAME = data.client_name; document.getElementById('lr-client-name-display').innerText = CLIENT_NAME; }
+            if (data.phone) CLINIC_PHONE = data.phone;
+            if (data.email) CLINIC_EMAIL = data.email;
             if (data.primary_color) { container.style.setProperty('--lr-primary', data.primary_color); }
             if (data.accent_color) { container.style.setProperty('--lr-accent', data.accent_color); }
             if (typeof data.bot_avatar_image_url !== 'undefined') { BOT_AVATAR_IMAGE_URL = (data.bot_avatar_image_url || "").trim(); }
@@ -1975,7 +1972,7 @@
             leadNotesEl.style.height = '60px'; // Reset textarea height
             leadConsentEl.checked = false;
         } catch (e) {
-            leadErrorEl.textContent = "Connection error. Please call us directly.";
+            leadErrorEl.textContent = `Connection error. Please call us on ${CLINIC_PHONE} or email ${CLINIC_EMAIL}.`;
             leadSubmitBtn.disabled = false;
             leadSubmitBtn.textContent = "Send request";
         }
@@ -2237,7 +2234,7 @@
             if (myEpoch !== generationEpoch) return;
             const timeBot = getTime();
 
-            let finalText = accumulatedText.trim() === "" ? "I'm not sure about that. Please contact our team directly." : accumulatedText;
+            let finalText = accumulatedText.trim() === "" ? `I'm not sure about that. Please contact our team directly on ${CLINIC_PHONE} or email ${CLINIC_EMAIL}.` : accumulatedText;
 
             const isUnknownAnswer = (
                 shouldOfferCallback ||
@@ -2254,7 +2251,7 @@
                     safeSet(localStorage, CALLBACK_OFFERED_KEY, "true");
                     finalText = "I'm not sure about that. Would you like someone from our team to call you back?";
                 } else if (!displayOfferBtn && (finalText.toLowerCase().includes("don't have that information") || accumulatedText.trim() === "")) {
-                    finalText = "I'm not sure about that. Please contact our team directly.";
+                    finalText = `I'm not sure about that. Please contact our team directly on ${CLINIC_PHONE} or email ${CLINIC_EMAIL}.`;
                 }
             }
 
@@ -2296,12 +2293,23 @@
 
         try {
             activeAbortController = new AbortController();
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text, history: conversationHistory, callback_offered: callbackOffered }),
-                signal: activeAbortController.signal
-            });
+            const payloadStr = JSON.stringify({ message: text, history: conversationHistory, callback_offered: callbackOffered });
+            let res;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    res = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payloadStr,
+                        signal: activeAbortController.signal
+                    });
+                    if (res.ok || ![502, 503, 504].includes(res.status) || attempt === 1) break;
+                } catch (fetchErr) {
+                    if (fetchErr && fetchErr.name === 'AbortError') throw fetchErr;
+                    if (attempt === 1) throw fetchErr;
+                }
+                await new Promise(r => setTimeout(r, 1500));
+            }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");
@@ -2347,7 +2355,7 @@
             if (myEpoch !== generationEpoch) return;
             isTypingAnimationActive = false;
             const timeErr = getTime();
-            const errMsg = "Sorry, I am having trouble connecting right now.";
+            const errMsg = `Sorry, I am having trouble connecting right now. Please contact our team directly on ${CLINIC_PHONE} or email ${CLINIC_EMAIL}.`;
             botDiv.classList.remove('lr-typing-bubble');
             botDiv.innerHTML = buildBubbleInner('bot', errMsg, timeErr, [], false, true);
             chatLog.push({ role: 'assistant', content: errMsg, time: timeErr, isError: true });

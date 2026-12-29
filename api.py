@@ -13,6 +13,17 @@ from dashboard import router as dashboard_router
 from leads_db import init_db, insert_lead, cleanup_old_leads
 from email_alerts import send_lead_alert
 from security import get_client_ip
+from relayops_reporter import (
+    start_reporter,
+    stop_reporter,
+    start_chat,
+    end_chat,
+    record_message_answered,
+    record_lead_collected,
+    record_unanswered_question,
+    record_error,
+    trigger_report,
+)
 from datetime import datetime, timezone
 import os
 import re
@@ -59,7 +70,10 @@ async def lifespan(app):
         cleanup_old_leads(90)
     except Exception as e:
         print(f"⚠️ DB startup failed: {e}")
+        record_error(f"DB startup failed: {type(e).__name__}")
+    start_reporter()
     yield
+    stop_reporter()
 
 
 app = FastAPI(lifespan=lifespan)
@@ -113,6 +127,8 @@ def serve_widget():
 def get_config():
     return {
         "client_name": CLIENT_NAME,
+        "phone": CLINIC_PHONE,
+        "email": CLINIC_EMAIL,
         "quick_actions": QUICK_ACTIONS,
         "welcome_message": WELCOME_MESSAGE,
         "teaser_bubble_text": TEASER_BUBBLE_TEXT,
@@ -158,8 +174,12 @@ def health():
 @app.post("/chat")
 @limiter.limit(CHAT_RATE_LIMIT)
 def chat(request: Request, req: ChatRequest):
+    client_ip = get_client_ip(request)
+    start_chat(client_ip)
     try:
         result = ask_bot(req.message, req.history, req.callback_offered or False)
+        unanswered = bool(result.pop("unanswered", False))
+        err_msg = result.pop("error", None)
         answer = result.get("answer", "")
 
         if "[Source Website:" in answer or "[Source Document:" in answer:
@@ -170,40 +190,78 @@ def chat(request: Request, req: ChatRequest):
             result["sources"] = result["sources"][:2]
 
         result["answer"] = answer
+        if err_msg:
+            record_error(err_msg)
+        else:
+            record_message_answered(client_ip)
+            if unanswered:
+                record_unanswered_question(req.message)
         return result
     except Exception as e:
+        record_error(f"Chat endpoint error: {type(e).__name__}")
         return {"answer": f"I'm sorry, I'm having trouble answering right now. Please contact our team directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.", "sources": []}
+    finally:
+        end_chat(client_ip)
+        trigger_report()
 
 
 @app.post("/chat/stream")
 @limiter.limit(CHAT_RATE_LIMIT)
 def chat_stream(request: Request, req: ChatRequest):
+    client_ip = get_client_ip(request)
 
     def event_generator():
         has_sent_text = False
+        had_error = False
+        is_unanswered = False
+        start_chat(client_ip)
 
-        for event in stream_bot(req.message, req.history, req.callback_offered or False):
-            if event["type"] == "sources":
-                if event["data"] and len(event["data"]) > 2:
-                    event["data"] = event["data"][:2]
-            elif event["type"] == "reset":
-                has_sent_text = False
-            elif event["type"] == "token":
-                if "[Source Website:" in event["data"]:
-                    event["data"] = event["data"].split("[Source Website:")[0]
-                if "[Source Document:" in event["data"]:
-                    event["data"] = event["data"].split("[Source Document:")[0]
-
-                if event["data"] == "":
+        try:
+            for event in stream_bot(req.message, req.history, req.callback_offered or False):
+                if event["type"] == "_telemetry":
+                    data = event.get("data") or {}
+                    if data.get("unanswered"):
+                        is_unanswered = True
+                    if data.get("error"):
+                        had_error = True
+                        record_error(data["error"])
                     continue
+                if event["type"] == "sources":
+                    if event["data"] and len(event["data"]) > 2:
+                        event["data"] = event["data"][:2]
+                elif event["type"] == "reset":
+                    has_sent_text = False
+                elif event["type"] == "token":
+                    if "[Source Website:" in event["data"]:
+                        event["data"] = event["data"].split("[Source Website:")[0]
+                    if "[Source Document:" in event["data"]:
+                        event["data"] = event["data"].split("[Source Document:")[0]
 
-                has_sent_text = True
+                    if event["data"] == "":
+                        continue
 
-            yield f"data: {json.dumps(event)}\n\n"
+                    has_sent_text = True
 
-        if not has_sent_text:
+                yield f"data: {json.dumps(event)}\n\n"
+
+            if not has_sent_text:
+                if not had_error:
+                    had_error = True
+                    record_error("Empty chat stream response")
+                fallback = {"type": "token", "data": f"I'm sorry, I'm having trouble answering right now. Please contact our team directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}."}
+                yield f"data: {json.dumps(fallback)}\n\n"
+            elif not had_error:
+                record_message_answered(client_ip)
+                if is_unanswered:
+                    record_unanswered_question(req.message)
+        except Exception as e:
+            had_error = True
+            record_error(f"Chat stream error: {type(e).__name__}")
             fallback = {"type": "token", "data": f"I'm sorry, I'm having trouble answering right now. Please contact our team directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}."}
             yield f"data: {json.dumps(fallback)}\n\n"
+        finally:
+            end_chat(client_ip)
+            trigger_report()
 
     return StreamingResponse(
         event_generator(),
@@ -267,10 +325,16 @@ def capture_lead(request: Request, req: LeadRequest, background_tasks: Backgroun
         background_tasks.add_task(cleanup_old_leads, 90)
         email_queued = True
     else:
+        record_error("Lead DB save failed")
         email_ok = send_lead_alert(LEAD_NOTIFY_EMAIL, email_payload)
         email_queued = email_ok
         if not email_ok:
+            record_error("Lead email alert failed")
+            trigger_report()
             raise HTTPException(status_code=500, detail="Could not save your request. Please call us directly.")
+
+    record_lead_collected()
+    trigger_report()
 
     return {
         "success": True,
