@@ -1409,8 +1409,18 @@
         }
     }
 
+    function isFirstUserMessage(msgRow) {
+        if (!msgRow || !messages) return false;
+        const userRows = messages.querySelectorAll('.lr-msg-row.user');
+        return userRows.length === 1 && userRows[0] === msgRow;
+    }
+
     function updateBottomSpacer(msgRow) {
         if (!msgRow || !messages) return;
+        if (isFirstUserMessage(msgRow)) {
+            messages.style.paddingBottom = '';
+            return;
+        }
         const containerHeight = messages.clientHeight;
         if (containerHeight <= 0) return;
         const targetScroll = Math.max(0, msgRow.offsetTop - 16);
@@ -1423,6 +1433,13 @@
     function scrollMessageIntoView(msgRow) {
         if (!msgRow) return;
         requestAnimationFrame(() => {
+            if (isFirstUserMessage(msgRow)) {
+                messages.style.paddingBottom = '';
+                if (messages.scrollTop > 0) {
+                    messages.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+                return;
+            }
             updateBottomSpacer(msgRow);
             const targetScroll = Math.max(0, msgRow.offsetTop - 16);
             messages.scrollTo({
