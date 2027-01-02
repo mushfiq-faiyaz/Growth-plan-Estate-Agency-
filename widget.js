@@ -54,10 +54,15 @@
         try { store.removeItem(key); } catch (e) {}
     }
 
+    // Clear any legacy chat state previously persisted in localStorage
+    safeRemove(localStorage, CHAT_LOG_KEY);
+    safeRemove(localStorage, CALLBACK_OFFERED_KEY);
+    safeRemove(localStorage, LEAD_SUBMITTED_KEY);
+
     let PRIVACY_URL = "https://ranfie.com/privacy/";
     const CONSENT_VERSION = "v2";
     let BOOKING_URL = "";
-    let callbackOffered = safeGet(localStorage, CALLBACK_OFFERED_KEY) === "true";
+    let callbackOffered = safeGet(sessionStorage, CALLBACK_OFFERED_KEY) === "true";
 
     let MAX_SESSION_LIMIT = 12;
     let MAX_DAILY_LIMIT = 8;
@@ -67,7 +72,7 @@
     let chatLog = [];
     let conversationHistory = [];
     let isTypingGreeting = false;
-    let leadSubmitted = safeGet(localStorage, LEAD_SUBMITTED_KEY) === "true";
+    let leadSubmitted = safeGet(sessionStorage, LEAD_SUBMITTED_KEY) === "true";
     let isGenerating = false;
     let messageQueue = [];
     let activeAbortController = null;
@@ -1792,7 +1797,7 @@
         return row;
     }
 
-    function saveChat() { safeSet(localStorage, CHAT_LOG_KEY, JSON.stringify(chatLog)); }
+    function saveChat() { safeSet(sessionStorage, CHAT_LOG_KEY, JSON.stringify(chatLog)); }
 
     function rebuildConversationHistory() {
         conversationHistory = chatLog
@@ -1972,7 +1977,7 @@
                 return;
             }
             leadSubmitted = true;
-            safeSet(localStorage, LEAD_SUBMITTED_KEY, "true");
+            safeSet(sessionStorage, LEAD_SUBMITTED_KEY, "true");
             leadSubmitBtn.disabled = false;
             leadSubmitBtn.textContent = "Send request";
             hideLeadForm();
@@ -2036,7 +2041,7 @@
         messages.innerHTML = "";
         messages.style.paddingBottom = "";
         const isAgreed = safeGet(localStorage, NOTICE_ACCEPTED_KEY) === "true";
-        const saved = safeGet(localStorage, CHAT_LOG_KEY);
+        const saved = safeGet(sessionStorage, CHAT_LOG_KEY);
         if (!isAgreed) {
             input.disabled = true; sendBtn.disabled = true;
             legalContainer.style.display = "block";
@@ -2112,9 +2117,9 @@
             try { activeAbortController.abort(); } catch (e) {}
             activeAbortController = null;
         }
-        safeRemove(localStorage, CHAT_LOG_KEY);
-        safeRemove(localStorage, CALLBACK_OFFERED_KEY);
-        safeRemove(localStorage, LEAD_SUBMITTED_KEY);
+        safeRemove(sessionStorage, CHAT_LOG_KEY);
+        safeRemove(sessionStorage, CALLBACK_OFFERED_KEY);
+        safeRemove(sessionStorage, LEAD_SUBMITTED_KEY);
         callbackOffered = false;
         chatLog = []; conversationHistory = []; sessionCount = 0; isTypingGreeting = false;
         leadSubmitted = false; hideLeadForm();
@@ -2265,7 +2270,7 @@
                 if (!meta.emergency && !leadSubmitted && !callbackOffered) {
                     displayOfferBtn = true;
                     callbackOffered = true;
-                    safeSet(localStorage, CALLBACK_OFFERED_KEY, "true");
+                    safeSet(sessionStorage, CALLBACK_OFFERED_KEY, "true");
                     finalText = "I'm not sure about that. Would you like someone from our team to call you back?";
                 } else if (!displayOfferBtn && (finalText.toLowerCase().includes("don't have that information") || accumulatedText.trim() === "")) {
                     finalText = `I'm not sure about that. Please contact our team directly on ${CLINIC_PHONE} or email ${CLINIC_EMAIL}.`;
